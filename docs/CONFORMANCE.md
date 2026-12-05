@@ -6,8 +6,8 @@ are](#what-the-local-tests-are-and-are-not).
 
 | Suite | Result |
 |---|---|
-| [`substrates-api-java-tck`](https://github.com/humainary-io/substrates-api-java-tck) 3.15.3 | **1099 run · 0 failures · 0 errors** |
-| [`serventis-api-java-tck`](https://github.com/humainary-io/serventis-api-java-tck) 3.15.3 | **1302 run · 0 failures · 0 errors** |
+| [`substrates-api-java-tck`](https://github.com/humainary-io/substrates-api-java-tck) 3.16.0 | **1099 run · 0 failures · 0 errors** |
+| [`serventis-api-java-tck`](https://github.com/humainary-io/serventis-api-java-tck) 3.16.0 | **1302 run · 0 failures · 0 errors** |
 
 ```bash
 ./scripts/tck.sh                              # both
@@ -15,7 +15,7 @@ are](#what-the-local-tests-are-and-are-not).
 ```
 
 The TCK resolves the provider from the local Maven repository, so **an edit that has not been
-installed is not under test**. `scripts/tck.sh` installs first for that reason. Humainary 3.15.3
+installed is not under test**. `scripts/tck.sh` installs first for that reason. Humainary 3.16.0
 declares Java 27; the script builds the kits for Java 26 through `MAVEN_ARGS` (see the README's
 *Java version*).
 
@@ -23,42 +23,27 @@ The run for each earlier release, and what it changed here, is in this file's gi
 
 ---
 
-## The 3.15.3 conformance run
+## The 3.16.0 conformance run
 
 | | |
 |---|---|
-| **Date** | 2026-11-18 |
-| **Provider** | `io.fullerstack:fullerstack-substrates:3.15.3-SNAPSHOT`, built against Substrates/Serventis **3.15.3** |
-| **Substrates TCK** | `substrates-api-java-tck` at **3.15.3** (upstream `main` commit `2df44a3`, tagged 3.15.3 locally) — **1099 run · 0 failures · 0 errors** |
-| **Serventis TCK** | `serventis-api-java-tck` at **3.15.3** (`dc4c373`) — **1302 run · 0 failures · 0 errors** |
-| **Baseline before the changes** | compiled unchanged; 1099 run · **1 failure** (Serventis 1302/1302) |
+| **Date** | 2026-12-05 |
+| **Provider** | `io.fullerstack:fullerstack-substrates:3.16.0-SNAPSHOT`, built against Substrates/Serventis **3.16.0** |
+| **Substrates TCK** | `substrates-api-java-tck` at **3.16.0** (upstream `main` commit `2bb87e0`, tagged 3.16.0 locally) — **1099 run · 0 failures · 0 errors** |
+| **Serventis TCK** | `serventis-api-java-tck` at **3.16.0** (`9903e8b`) — **1302 run · 0 failures · 0 errors** |
+| **Baseline before the changes** | compiled unchanged; both kits green. No provider source changed. |
 
-**What 3.12.0 → 3.15.3 changed.** One removal from the Java API: `Receptor.NOOP` and the three
-`Receptor.of(...)` factories are gone (write `_ -> { }`, or `circuit.pipe()` / `circuit.pipe(name)` for
-a discarding pipe). The provider used none of them. Everything else is text:
-- a `Closure` consumed once makes every later `consume` a **no-op** — no block, no error (§6.4, §16.3;
-  it was an illegal temporal use). `FsClosure` already returned silently;
-- `closeAwait()` from the owning circuit's context must be rejected **before** close is requested,
-  leaving the resource open (§9.1). Every `closeAwait` here already checks the caller first;
-- a subscription's window ends at the earliest of three close jobs — its own, its subscriber's and its
-  source's — each at its own position in processing order (§7.6.1), and an empty window's `onClose`
-  fires no later than the point its registration job executes;
-- closing a circuit does not close the conduits, banks, tickers, subscribers or subscriptions created
-  from it (§9.3 step 4); their channels deliver nothing once the circuit context has terminated;
-- javadoc now states what the 3.12.0 spec already required of `diff(key)`, `edge`, `rolling` and
-  `tumble` across a throwing function. Read against `FsOperators`: all four already conform.
+**What 3.15.3 → 3.16.0 changed.** Nothing in Substrates: `SPEC.md`, `Substrates.java` and the Substrates
+kit differ from 3.15.3 in version strings and `@SpecDoc` URLs only (same 1099 tests, same 45 contract
+classes). The release is a Serventis one, and consumer-side: `Statuses.Sign.DOWN` is renamed
+**`DEFUNCT`** (same ordinal, 6) and `Statuses.Status.down(Dimension)` is renamed `defunct(Dimension)`;
+§7.1 now reads every status sign against the subject's *expected condition*, lets a kind of subject
+take a documented subset of the seven signs, and requires a consumer to accept all seven from any
+source. The provider's sources name no status sign, so nothing here moved. The Serventis kit renames
+its `DOWN` tests (`testDown` → `testDefunct`); its count is unchanged at 1302.
 
-The kit grew 1086 → 1099 with no new contract class: quiet-period liveness for `await`, `close` and
-ingress (four tests), name identity under concurrent and wide extension and for enums (three), scope
-close order after out-of-order departures and with repeats (two), `closeAwait` from the owning circuit
-leaving a subscription open, a throwing `onClose` preserving sibling cleanup, and the two
-close-from-callback position tests.
-
-| Kit failure | What 3.15.3 says | Fix |
-|---|---|---|
-| `CallbackTopologyContractTest.subscriberCloseFromCallback_endsItsSubscriptionsAtItsOwnPosition` | §7.6.1 / §5.3: a subscriber's close ends each of its subscriptions at the subscriber's close **job**; transit `[1, close(subscriber), 2]` delivers `1` and not `2` | `FsSubscriber.activate` skipped the callback whenever the subscriber's `closed` flag was set — a flag written the moment `close()` is *called*, not when its job executes. The channel processing `1` rebuilt for the subscription, found the flag, registered nothing, and `1` was lost. The gate is removed: the hub roster, which the retire job edits at its own position, already bounds the window. Cold path (channel rebuild) only. |
-
-Serventis 3.15.3 is version strings and two javadoc lines; no sign, dimension or signature moved.
+The provider's own tests: 62/62. The 3.15.3 run, its one kit failure and the fix are in this file's
+git history.
 
 ---
 

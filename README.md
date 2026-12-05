@@ -4,10 +4,10 @@ SPI provider implementation of the [Humainary Substrates API](https://github.com
 
 | | |
 |---|---|
-| **Version** | 3.15.3-SNAPSHOT |
-| **API** | Substrates 3.15.3 + Serventis 3.15.3 |
+| **Version** | 3.16.0-SNAPSHOT |
+| **API** | Substrates 3.16.0 + Serventis 3.16.0 |
 | **Java** | 26 (Virtual Threads + Preview) — see [Java version](#java-version) |
-| **Conformance** | Substrates TCK **1099/1099** · Serventis TCK **1302/1302** (3.15.3) |
+| **Conformance** | Substrates TCK **1099/1099** · Serventis TCK **1302/1302** (3.16.0) |
 | **Benchmarks** | [perfkit-java](https://github.com/humainary-io/perfkit-java) — 258 `@Benchmark` methods, 39 classes |
 
 ## Conformance is external
@@ -51,7 +51,7 @@ far. Benchmarks remain entirely Humainary's.
    done
    ```
    Upstream publishes each release as a squashed commit on `main` and does **not** tag it.
-   Check out the commit matching `substrates-api.version` in `pom.xml` (3.15.3) — the three
+   Check out the commit matching `substrates-api.version` in `pom.xml` (3.16.0) — the three
    API commits are pinned by SHA in `.github/workflows/publish-package.yml` — not whatever
    `HEAD` has since become: `main` moves ahead of the version this provider is built and
    measured against.
@@ -61,7 +61,7 @@ far. Benchmarks remain entirely Humainary's.
 
 ### Java version
 
-Humainary 3.15.3 declares Java 27 (GA since 15 September 2026). Its source compiles unchanged for
+Humainary 3.16.0 declares Java 27 (GA since 15 September 2026). Its source compiles unchanged for
 Java 26, and this provider still builds for Java 26, so the APIs, the TCKs and perfkit are
 built with `-Djava.version=26 -Dmaven.compiler.release=26`. `scripts/tck.sh` and
 `scripts/benchmark.sh` pass this through `MAVEN_ARGS`, and the publish workflow passes it to each
@@ -95,7 +95,7 @@ The artifact is published to [GitHub Packages](https://github.com/fullerstack-io
   <dependency>
     <groupId>io.fullerstack</groupId>
     <artifactId>fullerstack-substrates</artifactId>
-    <version>3.15.3-SNAPSHOT</version>
+    <version>3.16.0-SNAPSHOT</version>
   </dependency>
 </dependencies>
 ```

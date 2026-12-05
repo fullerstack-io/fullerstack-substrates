@@ -13,16 +13,16 @@ env:
   # repository is cloned at THIS tag — never at HEAD, which moves ahead of the version
   # in pom.xml and has broken this workflow before. Bump it with the two
   # *-api.version properties in pom.xml; the guard step below fails if they diverge.
-  HUMAINARY_TAG: '3.15.3'
+  HUMAINARY_TAG: '3.16.0'
   # Upstream publishes each release as a squashed commit on main and does not tag it.
   # Each repository is fetched at the commit the family was upgraded against on
-  # 2026-11-18 (the 3.15.3 release commits), so a later upstream commit cannot change
+  # 2026-12-05 (the 3.16.0 release commits), so a later upstream commit cannot change
   # what this provider is built and measured against. Bump these with HUMAINARY_TAG.
-  # 3.15.3 declares Java 27; its source compiles unchanged for Java 26, and the family
+  # 3.16.0 declares Java 27; its source compiles unchanged for Java 26, and the family
   # still builds for Java 26, so the APIs are built with release 26 below.
-  HUMAINARY_SPECS_SHA: 'd9a59a469a35920d438c3fa9b671dfcedd4dfb70'
-  HUMAINARY_SUBSTRATES_SHA: '9c1b9067ee5e88dddcb39ffa783dc438bacf7bec'
-  HUMAINARY_SERVENTIS_SHA: 'c792e4da317e22e391a8507dff2505fd8aea5a9b'
+  HUMAINARY_SPECS_SHA: '267d5609a4ec0b168f02f065c96c2ef9c0bda950'
+  HUMAINARY_SUBSTRATES_SHA: '76ea459f71278e51bae414e23026bbb178bb9e15'
+  HUMAINARY_SERVENTIS_SHA: '0d9c30fa62c0bbfa194b0208a7bf5dc432725c8b'
 
 jobs:
   publish:
